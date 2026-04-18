@@ -171,7 +171,6 @@ pub trait Tnlp {
     /// - `m` - The number of constraints in the problem.
     /// - `i_row` - The row indices of the non-zero elements.
     /// - `j_col` - The column indices of the non-zero elements.
-    #[cold]
     fn get_jacobian_sparsity(&mut self, n: i32, m: i32, i_row: &mut [i32], j_col: &mut [i32]);
 
     /// Evaluates the Jacobian of the constraints.
@@ -196,7 +195,6 @@ pub trait Tnlp {
     /// - `m` - The number of constraints in the problem.
     /// - `i_row` - The row indices of the non-zero elements.
     /// - `j_col` - The column indices of the non-zero elements.
-    #[cold]
     fn get_hessian_sparsity(&mut self, n: i32, m: i32, i_row: &mut [i32], j_col: &mut [i32]);
 
     /// Evaluates the Hessian of the Lagrangian.

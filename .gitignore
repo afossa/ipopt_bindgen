@@ -22,3 +22,6 @@ Cargo.lock
 
 # For local development
 ipopt.out
+
+# Cargo configuration
+.cargo

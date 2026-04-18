@@ -43,6 +43,30 @@ fn try_add_msvc_include_directory(builder: bindgen::Builder) -> bindgen::Builder
     builder
 }
 
+#[cfg(not(target_os = "windows"))]
+fn link_ipopt() {
+    // pkg-config emits:
+    //   cargo:rustc-link-search=native=<path>   (the -L flag)
+    //   cargo:rustc-link-lib=ipopt              (the -l flag)
+    //   ... and transitive deps (MUMPS, BLAS, etc.)
+    let lib = pkg_config::probe_library("ipopt")
+        .expect("Could not find ipopt via pkg-config. Is ipopt installed?");
+
+    // Bake each resolved library path into the binary's RPATH so the
+    // runtime dynamic linker can find libipopt.so even in non-standard
+    // prefixes, without requiring LD_LIBRARY_PATH to be set.
+    for path in &lib.link_paths {
+        println!("cargo:rustc-link-arg=-Wl,-rpath,{}", path.display());
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn link_ipopt() {
+    // pkg-config is not reliably available on Windows, so we fall back
+    // to a manual link and let the user set LIB/PATH appropriately.
+    println!("cargo:rustc-link-lib=ipopt");
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     const IPOPT_BINDGEN_HEADER: &str = "IpoptBindgen.h";
     const DEFAULT_IPOPT_INCLUDE_PREFIX: &str = "coin-or/";
@@ -80,7 +104,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .write_to_file(out_path.join("bindings.rs"))
         .expect("Failed to write Ipopt bindings.");
 
-    println!("cargo:rustc-link-lib=ipopt");
+    link_ipopt();
 
     Ok(())
 }
